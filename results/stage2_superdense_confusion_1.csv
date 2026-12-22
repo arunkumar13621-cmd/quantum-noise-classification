@@ -1,0 +1,4 @@
+,depolarizing,amplitude_damping,phase_damping
+depolarizing,0.8988571428571429,0.09785714285714285,0.003285714285714286
+amplitude_damping,0.079,0.915,0.006
+phase_damping,0.0,0.0,1.0

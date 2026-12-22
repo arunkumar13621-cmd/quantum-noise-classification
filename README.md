@@ -5,37 +5,46 @@ Supervisor: Dr. Ulrike Stege. Student: Arunkumar Krishnamoorthy (V01096197).
 
 ## Question
 
-How accurately can machine learning models tell simulated quantum noise types apart
-(depolarizing, amplitude damping, phase damping), and does performance change with
-noise strength and the number of measurements?
+Can a classifier tell which simulated noise process (depolarizing, amplitude damping or
+phase damping) acted on a quantum circuit, using only the circuit's measurement results?
+Gaussian Naive Bayes, a Random Forest and a neural network (scikit-learn MLP) are compared on
+four problems of growing size: a single qubit, 2-qubit Grover search, superdense coding and
+3-qubit teleportation. Simulator: Qiskit Aer.
 
-Models: Gaussian Naive Bayes, Random Forest, and an MLP neural network (scikit-learn).
-Simulator: Qiskit Aer.
+## Start here
 
-## What is here so far (Deliverable 1: Background Summary)
+Open `Data_and_Analysis_Notebook.ipynb` (an HTML copy is in `Data_and_Analysis_Notebook.html`).
+It explains the noise and circuits, the data, the test protocol and the results.
 
-| File | What it does |
+## Files
+
+| Path | What it is |
 |---|---|
-| `make_bloch.py` | Draws how each noise type moves a qubit state (Figure 1) |
-| `quantum_noise_demo.py` | Runs the small Qiskit Aer experiment behind Figure 2 |
-| `figs/` | Output figures |
+| `circuits.py` | The noise types, the circuits, and exact outcome probabilities from Aer |
+| `make_data.py` | Builds the datasets in `data/` (21,000 rows per stage) |
+| `analysis_lib.py`, `run_analysis.py` | Models, condition-grouped splits, ablation, difficulty maps; writes `results/` |
+| `make_figures.py` | Draws the figures in `figs/` from `results/` |
+| `test_circuits.py` | Checks that every circuit gives the right answer without noise |
+| `build_notebook.py` | Builds the notebook |
+| `sweeps/` | Earlier shot-based sweeps of circuit success against noise strength |
+| `make_bloch.py`, `quantum_noise_demo.py` | Background Summary figures |
 | `docs/Background_Summary.pdf` | The submitted Background Summary |
 
 ## Run it
 
 ```
 pip install -r requirements.txt
-python make_bloch.py
-python quantum_noise_demo.py
+python test_circuits.py        # noiseless checks
+python make_data.py            # about 20 seconds
+python run_analysis.py         # about 6 minutes on 2 CPU cores
+python make_figures.py
+jupyter notebook Data_and_Analysis_Notebook.ipynb
 ```
 
-`quantum_noise_demo.py` uses a fixed seed (7), 8192 shots and noise strength 0.2, so the
-numbers repeat: wrong-outcome fractions of 0.095 / 0.198 / 0.000 (setting A, |1> in Z basis)
-and 0.100 / 0.055 / 0.055 (setting B, |+> in X basis) for depolarizing / amplitude / phase damping.
+## Design in one paragraph
 
-## Plan
-
-1. Background Summary (done)
-2. Experimental / data-collection plan
-3. Data and analysis notebook
-4. Final report
+Noise acts on an idle step after every layer of a circuit; gates and readout are ideal.
+Each stage has 3 noise types x 7 strengths x 5 shot counts x 200 repetitions. Features are the
+outcome frequencies for every X/Y/Z measurement setting. Strength, shots, repetition and the hidden
+circuit input are never given to the models. Models are tested on (strength, shots) conditions
+they were not trained on: 21 conditions to train, 7 to validate, 7 to test, repeated for 5 random splits.

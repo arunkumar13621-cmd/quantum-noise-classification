@@ -1,4 +1,8 @@
 numpy
+pandas
+scikit-learn
 matplotlib
 qiskit
 qiskit-aer
+jupyter
+nbformat
